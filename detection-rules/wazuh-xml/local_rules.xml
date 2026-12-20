@@ -1,0 +1,62 @@
+<!-- Custom SOC Detection Rules (/var/ossec/etc/rules/local_rules.xml) -->
+<group name="soc_custom_detections,windows,sysmon,">
+
+  <!-- Rule 100101: Brute Force Detection (MITRE T1110.001) -->
+  <rule id="100101" level="10" frequency="6" timeframe="60">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_source_ip />
+    <description>SOC ALERT [T1110.001]: Brute Force Attack Detected - Multiple Failed Windows Logons from $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,brute_force,pci_dss_11.4,</group>
+  </rule>
+
+  <!-- Rule 100102: LSASS Credential Dumping via Sysmon ID 10 (MITRE T1003.001) -->
+  <rule id="100102" level="14">
+    <if_sid>61612</if_sid>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)lsass\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">(?i)(0x1010|0x1410|0x1438|0x1fffff)</field>
+    <description>SOC CRITICAL [T1003.001]: Potential Credential Dumping - Unauthorized Process ($(win.eventdata.sourceImage)) Accessed LSASS Memory</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <group>credential_access,mimikatz,</group>
+  </rule>
+
+  <!-- Rule 100103: Encoded PowerShell Execution via Sysmon ID 1 (MITRE T1059.001) -->
+  <rule id="100103" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\s-enc\s|\s-encodedcommand\s|frombase64string)</field>
+    <description>SOC HIGH [T1059.001]: Suspicious Base64 Encoded PowerShell Command Executed by $(win.eventdata.user)</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <group>execution,powershell_abuse,</group>
+  </rule>
+
+  <!-- Rule 100104: Network Reconnaissance Port Scan (MITRE T1046) -->
+  <rule id="100104" level="8" frequency="15" timeframe="10">
+    <if_sid>61605</if_sid>
+    <same_source_ip />
+    <description>SOC MEDIUM [T1046]: Rapid Port Scan / Network Discovery Activity Detected from $(win.eventdata.sourceIp)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,port_scan,</group>
+  </rule>
+
+  <!-- Rule 100105: Shadow Copy Deletion / Ransomware Precursor (MITRE T1490) -->
+  <rule id="100105" level="15">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(vssadmin|wbadmin|wmic)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(delete\s+shadows|shadowcopy\s+delete|quiet)</field>
+    <description>SOC CRITICAL [T1490]: Volume Shadow Copy Deletion Attempted - Possible Ransomware Activity</description>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+    <group>impact,ransomware,</group>
+  </rule>
+
+</group>

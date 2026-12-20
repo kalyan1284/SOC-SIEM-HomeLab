@@ -1,0 +1,29 @@
+title: Suspicious Base64 Encoded PowerShell Execution
+id: 3a7d9e12-6c1b-4f2a-8d4e-1b9c8a7f6e54
+status: production
+description: Detects execution of PowerShell with Base64 encoded command line arguments frequently used to bypass execution policies and obfuscate payloads.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+author: KalyanMoy Baidya
+date: 2026/12/16
+tags:
+    - attack.execution
+    - attack.t1059.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_cli:
+        CommandLine|contains:
+            - ' -enc '
+            - ' -EncodedCommand '
+            - ' -e '
+            - 'FromBase64String'
+    condition: selection_img and selection_cli
+falsepositives:
+    - Administrative SCCM or enterprise configuration management scripts
+level: high

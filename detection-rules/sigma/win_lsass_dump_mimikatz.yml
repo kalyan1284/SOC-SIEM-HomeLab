@@ -1,0 +1,30 @@
+title: LSASS Memory Access Credential Dumping (Mimikatz)
+id: 8f9c2a10-4b3e-4d8a-9c12-7e6f5a4b3c21
+status: production
+description: Detects suspicious processes opening a handle to lsass.exe with high-privilege access masks indicative of Mimikatz or comsvcs.dll dumping.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: KalyanMoy Baidya
+date: 2026/12/16
+tags:
+    - attack.credential_access
+    - attack.t1003.001
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess|contains:
+            - '0x1010'
+            - '0x1410'
+            - '0x1438'
+            - '0x1fffff'
+    filter_legitimate:
+        SourceImage|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\ProgramData\Microsoft\Windows Defender\'
+    condition: selection and not filter_legitimate
+falsepositives:
+    - Legitimate EDR agents or diagnostic memory dump utilities
+level: critical
