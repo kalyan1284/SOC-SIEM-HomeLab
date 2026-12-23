@@ -1,4 +1,4 @@
-# 🛡️ Enterprise SOC Home Lab: SIEM Deployment, Threat Detection & Incident Response
+# 🛡️ SOC Home Lab: SIEM Deployment, Threat Detection & Incident Response
 
 ![SOC](https://img.shields.io/badge/Role-SOC%20Analyst%20Tier%201%2F2-blue?style=for-the-badge)
 ![SIEM](https://img.shields.io/badge/SIEM-Wazuh%20v4.9%20%7C%20OpenSearch-005571?style=for-the-badge)
